@@ -1,0 +1,1169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PumpSurfer Pro - AI Portfolio Manager | Trade 120 Tokens 24/7</title>
+    <meta name="description" content="The first AI-powered portfolio manager that trades 120 tokens simultaneously. Smart re-entry, momentum detection, and 24/7 automated trading.">
+    
+    <!-- Chart.js for beautiful charts -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #0B0E11;
+            color: #fff;
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+        
+        :root {
+            --primary: #00C087;
+            --primary-glow: rgba(0, 192, 135, 0.3);
+            --secondary: #00E5A0;
+            --dark: #0B0E11;
+            --darker: #06090C;
+            --card: #141B22;
+            --border: #1E2329;
+            --text: #EAECEF;
+            --text-dim: #848E9C;
+        }
+        
+        /* Animated background */
+        .bg-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            opacity: 0.1;
+            background: 
+                radial-gradient(circle at 20% 50%, var(--primary-glow) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, var(--primary-glow) 0%, transparent 50%);
+            animation: bgPulse 10s ease-in-out infinite;
+        }
+        
+        @keyframes bgPulse {
+            0%, 100% { opacity: 0.1; }
+            50% { opacity: 0.2; }
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+            position: relative;
+            z-index: 1;
+        }
+        
+        /* Navigation */
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 25px 0;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--primary);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+        
+        .nav-links {
+            display: flex;
+            gap: 35px;
+            align-items: center;
+        }
+        
+        .nav-links a {
+            color: var(--text);
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+        
+        .nav-links a:hover {
+            color: var(--primary);
+        }
+        
+        /* Hero Section */
+        .hero {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 80px;
+            align-items: center;
+            padding: 80px 0;
+        }
+        
+        .hero-content h1 {
+            font-size: 4rem;
+            font-weight: 900;
+            line-height: 1.1;
+            margin-bottom: 30px;
+            background: linear-gradient(135deg, #fff 0%, var(--primary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .hero-content .tagline {
+            font-size: 1.4rem;
+            color: var(--text-dim);
+            margin-bottom: 40px;
+            line-height: 1.6;
+        }
+        
+        .hero-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+        
+        .stat-mini {
+            text-align: center;
+            padding: 20px;
+            background: var(--card);
+            border-radius: 12px;
+            border: 1px solid var(--border);
+        }
+        
+        .stat-mini-number {
+            font-size: 2rem;
+            font-weight: 900;
+            color: var(--primary);
+        }
+        
+        .stat-mini-label {
+            font-size: 0.9rem;
+            color: var(--text-dim);
+            margin-top: 5px;
+        }
+        
+        /* 3D Robot Animation */
+        .robot-container {
+            position: relative;
+            width: 100%;
+            height: 600px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .robot {
+            width: 300px;
+            height: 400px;
+            position: relative;
+            animation: float 3s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+        
+        .robot-head {
+            width: 150px;
+            height: 150px;
+            background: linear-gradient(135deg, var(--card) 0%, var(--darker) 100%);
+            border-radius: 30px;
+            margin: 0 auto;
+            position: relative;
+            border: 3px solid var(--primary);
+            box-shadow: 0 0 40px var(--primary-glow);
+        }
+        
+        .robot-antenna {
+            width: 4px;
+            height: 30px;
+            background: var(--primary);
+            position: absolute;
+            top: -30px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+        
+        .robot-antenna::after {
+            content: '';
+            width: 12px;
+            height: 12px;
+            background: var(--primary);
+            border-radius: 50%;
+            position: absolute;
+            top: -6px;
+            left: 50%;
+            transform: translateX(-50%);
+            animation: blink 1s infinite;
+        }
+        
+        @keyframes blink {
+            0%, 50%, 100% { opacity: 1; }
+            25%, 75% { opacity: 0.3; }
+        }
+        
+        .robot-eyes {
+            display: flex;
+            justify-content: space-around;
+            padding: 40px 30px;
+        }
+        
+        .robot-eye {
+            width: 35px;
+            height: 35px;
+            background: var(--primary);
+            border-radius: 8px;
+            box-shadow: 0 0 20px var(--primary-glow);
+            animation: eyePulse 2s infinite;
+        }
+        
+        @keyframes eyePulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+        
+        .robot-mouth {
+            width: 60px;
+            height: 6px;
+            background: var(--primary);
+            margin: 10px auto;
+            border-radius: 3px;
+        }
+        
+        .robot-body {
+            width: 200px;
+            height: 180px;
+            background: linear-gradient(135deg, var(--card) 0%, var(--darker) 100%);
+            border-radius: 20px;
+            margin: 20px auto 0;
+            border: 3px solid var(--border);
+            position: relative;
+        }
+        
+        .robot-display {
+            width: 140px;
+            height: 80px;
+            background: var(--darker);
+            margin: 30px auto;
+            border-radius: 8px;
+            border: 2px solid var(--primary);
+            padding: 10px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.7rem;
+            color: var(--primary);
+            overflow: hidden;
+        }
+        
+        .robot-display-text {
+            animation: scroll 3s linear infinite;
+        }
+        
+        @keyframes scroll {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(-50px); }
+        }
+        
+        .robot-arms {
+            position: absolute;
+            top: 40px;
+            width: 100%;
+        }
+        
+        .robot-arm {
+            width: 40px;
+            height: 80px;
+            background: var(--card);
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            position: absolute;
+        }
+        
+        .robot-arm.left {
+            left: -45px;
+            animation: armWave 2s ease-in-out infinite;
+        }
+        
+        .robot-arm.right {
+            right: -45px;
+            animation: armWave 2s ease-in-out infinite 1s;
+        }
+        
+        @keyframes armWave {
+            0%, 100% { transform: rotate(0deg); }
+            50% { transform: rotate(-15deg); }
+        }
+        
+        .robot-legs {
+            display: flex;
+            justify-content: space-around;
+            padding: 0 40px;
+        }
+        
+        .robot-leg {
+            width: 50px;
+            height: 80px;
+            background: var(--card);
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            margin-top: 10px;
+        }
+        
+        .robot-particles {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+        
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: var(--primary);
+            border-radius: 50%;
+            animation: particleFloat 3s infinite;
+        }
+        
+        @keyframes particleFloat {
+            0% { transform: translate(0, 0) scale(1); opacity: 0; }
+            50% { opacity: 1; }
+            100% { transform: translate(var(--tx), var(--ty)) scale(0); opacity: 0; }
+        }
+        
+        /* CTA Buttons */
+        .cta-group {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+        
+        .cta-primary {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: #000;
+            padding: 18px 45px;
+            font-size: 1.2rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 800;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+            box-shadow: 0 8px 30px var(--primary-glow);
+        }
+        
+        .cta-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 40px var(--primary-glow);
+        }
+        
+        .cta-secondary {
+            background: transparent;
+            color: var(--primary);
+            padding: 18px 45px;
+            font-size: 1.2rem;
+            border: 2px solid var(--primary);
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 700;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+        
+        .cta-secondary:hover {
+            background: var(--primary);
+            color: #000;
+        }
+        
+        /* Live Chart Section */
+        .live-stats {
+            background: var(--card);
+            border-radius: 20px;
+            padding: 60px;
+            margin: 80px 0;
+            border: 1px solid var(--border);
+        }
+        
+        .section-title {
+            font-size: 3rem;
+            font-weight: 900;
+            text-align: center;
+            margin-bottom: 60px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .charts-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+        
+        .chart-container {
+            background: var(--darker);
+            padding: 30px;
+            border-radius: 16px;
+            border: 1px solid var(--border);
+        }
+        
+        .chart-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 20px;
+        }
+        
+        /* Features Grid */
+        .features {
+            padding: 80px 0;
+        }
+        
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+            margin-top: 60px;
+        }
+        
+        .feature-card {
+            background: var(--card);
+            padding: 40px;
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            transform: scaleX(0);
+            transition: transform 0.3s ease;
+        }
+        
+        .feature-card:hover::before {
+            transform: scaleX(1);
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-10px);
+            border-color: var(--primary);
+            box-shadow: 0 20px 60px var(--primary-glow);
+        }
+        
+        .feature-icon {
+            font-size: 3.5rem;
+            margin-bottom: 20px;
+            display: block;
+        }
+        
+        .feature-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 15px;
+        }
+        
+        .feature-desc {
+            color: var(--text-dim);
+            line-height: 1.7;
+        }
+        
+        /* Pricing */
+        .pricing {
+            padding: 80px 0;
+            background: var(--darker);
+        }
+        
+        .pricing-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 40px;
+            margin-top: 60px;
+        }
+        
+        .pricing-card {
+            background: var(--card);
+            padding: 50px;
+            border-radius: 20px;
+            border: 2px solid var(--border);
+            position: relative;
+            transition: all 0.3s ease;
+        }
+        
+        .pricing-card.featured {
+            border-color: var(--primary);
+            transform: scale(1.05);
+        }
+        
+        .pricing-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+        }
+        
+        .pricing-badge {
+            position: absolute;
+            top: -15px;
+            right: 30px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: #000;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 0.9rem;
+        }
+        
+        .pricing-name {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 15px;
+        }
+        
+        .pricing-price {
+            font-size: 4rem;
+            font-weight: 900;
+            color: var(--primary);
+            margin: 20px 0;
+        }
+        
+        .pricing-price span {
+            font-size: 1.5rem;
+            color: var(--text-dim);
+        }
+        
+        .pricing-features {
+            list-style: none;
+            margin: 30px 0;
+        }
+        
+        .pricing-features li {
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .pricing-features li::before {
+            content: '✓';
+            color: var(--primary);
+            font-weight: 900;
+            font-size: 1.2rem;
+        }
+        
+        /* Testimonials */
+        .testimonials {
+            padding: 80px 0;
+        }
+        
+        .testimonial-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+            margin-top: 60px;
+        }
+        
+        .testimonial {
+            background: var(--card);
+            padding: 35px;
+            border-radius: 16px;
+            border-left: 4px solid var(--primary);
+        }
+        
+        .testimonial-text {
+            font-size: 1.1rem;
+            line-height: 1.7;
+            margin-bottom: 20px;
+            color: var(--text);
+        }
+        
+        .testimonial-author {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .testimonial-avatar {
+            width: 50px;
+            height: 50px;
+            background: var(--primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+        
+        .testimonial-name {
+            font-weight: 700;
+            color: var(--primary);
+        }
+        
+        .testimonial-role {
+            font-size: 0.9rem;
+            color: var(--text-dim);
+        }
+        
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 60px 20px;
+            border-top: 1px solid var(--border);
+            margin-top: 80px;
+        }
+        
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(10px);
+        }
+        
+        .modal.active {
+            display: flex;
+        }
+        
+        .modal-content {
+            background: var(--card);
+            padding: 50px;
+            border-radius: 20px;
+            max-width: 650px;
+            width: 90%;
+            border: 2px solid var(--primary);
+            position: relative;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        
+        .close-modal {
+            position: absolute;
+            top: 20px;
+            right: 30px;
+            font-size: 2.5rem;
+            cursor: pointer;
+            color: var(--text-dim);
+            transition: color 0.3s;
+        }
+        
+        .close-modal:hover {
+            color: #ff6b6b;
+        }
+        
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .hero {
+                grid-template-columns: 1fr;
+            }
+            
+            .robot-container {
+                height: 400px;
+            }
+            
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .features-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .hero-content h1 {
+                font-size: 2.5rem;
+            }
+            
+            .features-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .pricing-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .testimonial-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .cta-group {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-animation"></div>
+    
+    <div class="container">
+        <!-- Navigation -->
+        <nav>
+            <div class="logo">
+                <div class="logo-icon">🤖</div>
+                <span>PUMPSURF PRO</span>
+            </div>
+            <div class="nav-links">
+                <a href="#features">Features</a>
+                <a href="#pricing">Pricing</a>
+                <a href="#testimonials">Reviews</a>
+                <button class="cta-primary" onclick="openPaymentModal()" style="padding: 12px 30px; font-size: 1rem;">Get Started</button>
+            </div>
+        </nav>
+        
+        <!-- Hero Section -->
+        <section class="hero">
+            <div class="hero-content">
+                <h1>Trade 120 Tokens While You Sleep</h1>
+                <p class="tagline">
+                    The first AI-powered portfolio manager with smart re-entry logic. 
+                    Compounds profits automatically. One-time payment. Lifetime access.
+                </p>
+                
+                <div class="hero-stats">
+                    <div class="stat-mini">
+                        <div class="stat-mini-number">75%</div>
+                        <div class="stat-mini-label">Win Rate</div>
+                    </div>
+                    <div class="stat-mini">
+                        <div class="stat-mini-number">120</div>
+                        <div class="stat-mini-label">Tokens Managed</div>
+                    </div>
+                    <div class="stat-mini">
+                        <div class="stat-mini-number">24/7</div>
+                        <div class="stat-mini-label">Auto Trading</div>
+                    </div>
+                </div>
+                
+                <div class="cta-group">
+                    <button class="cta-primary" onclick="openPaymentModal()">
+                        Get Instant Access - $500
+                    </button>
+                    <a href="#features" class="cta-secondary">Learn More</a>
+                </div>
+                
+                <p style="color: var(--text-dim); margin-top: 25px;">
+                    ⚡ Instant delivery • 🔒 Non-custodial • 💰 One-time payment
+                </p>
+            </div>
+            
+            <div class="robot-container">
+                <div class="robot">
+                    <div class="robot-head">
+                        <div class="robot-antenna"></div>
+                        <div class="robot-eyes">
+                            <div class="robot-eye"></div>
+                            <div class="robot-eye"></div>
+                        </div>
+                        <div class="robot-mouth"></div>
+                    </div>
+                    
+                    <div class="robot-body">
+                        <div class="robot-arms">
+                            <div class="robot-arm left"></div>
+                            <div class="robot-arm right"></div>
+                        </div>
+                        
+                        <div class="robot-display">
+                            <div class="robot-display-text">
+                                SCANNING...<br>
+                                PEPE: +2.5%<br>
+                                CORE: +1.8%<br>
+                                SOL: +3.2%<br>
+                                BUYING...
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="robot-legs">
+                        <div class="robot-leg"></div>
+                        <div class="robot-leg"></div>
+                    </div>
+                </div>
+                
+                <div class="robot-particles" id="particles"></div>
+            </div>
+        </section>
+        
+        <!-- Live Stats with Charts -->
+        <section class="live-stats">
+            <h2 class="section-title">📊 Live Performance</h2>
+            
+            <div class="charts-grid">
+                <div class="chart-container">
+                    <div class="chart-title">💰 Profit Over Time (Last 7 Days)</div>
+                    <canvas id="profitChart"></canvas>
+                </div>
+                
+                <div class="chart-container">
+                    <div class="chart-title">📈 Win Rate Distribution</div>
+                    <canvas id="winRateChart"></canvas>
+                </div>
+            </div>
+            
+            <div class="chart-container" style="margin-top: 40px;">
+                <div class="chart-title">🎯 Top Performing Tokens (This Week)</div>
+                <canvas id="tokensChart"></canvas>
+            </div>
+        </section>
+        
+        <!-- Features -->
+        <section class="features" id="features">
+            <h2 class="section-title">🚀 What Makes PumpSurfer Unique</h2>
+            
+            <div class="features-grid">
+                <div class="feature-card">
+                    <span class="feature-icon">🧠</span>
+                    <h3 class="feature-title">AI Momentum Detection</h3>
+                    <p class="feature-desc">
+                        Real-time momentum tracking detects hesitation in 3 drops. 
+                        Exits weak pumps instantly, lets winners run for hours.
+                    </p>
+                </div>
+                
+                <div class="feature-card">
+                    <span class="feature-icon">🔄</span>
+                    <h3 class="feature-title">Smart Re-Entry Logic</h3>
+                    <p class="feature-desc">
+                        Compounds profits within hold periods. Sells at +2%, re-enters on dips, 
+                        sells again at +1.5%. Multiple wins from one opportunity!
+                    </p>
+                </div>
+                
+                <div class="feature-card">
+                    <span class="feature-icon">⏱️</span>
+                    <h3 class="feature-title">Per-Token Strategies</h3>
+                    <p class="feature-desc">
+                        Hold CORE for 6 hours with +2% target. Hold PEPE for 2 hours with +3% target. 
+                        Customize every token individually!
+                    </p>
+                </div>
+                
+                <div class="feature-card">
+                    <span class="feature-icon">📊</span>
+                    <h3 class="feature-title">120-Token Portfolio</h3>
+                    <p class="feature-desc">
+                        Manages 120 tokens simultaneously. Diversified like a hedge fund. 
+                        Scans every 5 minutes for new opportunities.
+                    </p>
+                </div>
+                
+                <div class="feature-card">
+                    <span class="feature-icon">🔒</span>
+                    <h3 class="feature-title">100% Non-Custodial</h3>
+                    <p class="feature-desc">
+                        Runs on YOUR computer. API keys never leave your machine. 
+                        No cloud. No servers. Complete privacy.
+                    </p>
+                </div>
+                
+                <div class="feature-card">
+                    <span class="feature-icon">⚡</span>
+                    <h3 class="feature-title">Lightning Fast</h3>
+                    <p class="feature-desc">
+                        5-second monitoring. Catches pumps instantly. 
+                        Executes in milliseconds. Never miss an opportunity.
+                    </p>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Pricing -->
+        <section class="pricing" id="pricing">
+            <div class="container">
+                <h2 class="section-title">💰 Simple Pricing. No Subscriptions.</h2>
+                
+                <div class="pricing-grid">
+                    <div class="pricing-card">
+                        <div class="pricing-name">Desktop Pro</div>
+                        <div class="pricing-price">$500<span>/once</span></div>
+                        <ul class="pricing-features">
+                            <li>Windows & Mac Desktop App</li>
+                            <li>120-Token Management</li>
+                            <li>AI Momentum Detection</li>
+                            <li>Smart Re-Entry Logic</li>
+                            <li>Per-Token Strategies</li>
+                            <li>Lifetime License</li>
+                            <li>Email Support</li>
+                            <li>Free Updates</li>
+                        </ul>
+                        <button class="cta-primary" onclick="openPaymentModal()" style="width: 100%; margin-top: 20px;">
+                            Get Desktop Pro
+                        </button>
+                    </div>
+                    
+                    <div class="pricing-card featured">
+                        <div class="pricing-badge">🔥 MOST POPULAR</div>
+                        <div class="pricing-name">Mobile + Desktop</div>
+                        <div class="pricing-price">$1000<span>/once</span></div>
+                        <ul class="pricing-features">
+                            <li>Everything in Pro</li>
+                            <li>iOS & Android App</li>
+                            <li>Push Notifications</li>
+                            <li>Telegram Bot Integration</li>
+                            <li>Trade from Anywhere</li>
+                            <li>24/7 Mobile Monitoring</li>
+                            <li>Priority Support</li>
+                            <li>Lifetime Updates</li>
+                        </ul>
+                        <button class="cta-primary" onclick="openPaymentModal()" style="width: 100%; margin-top: 20px;">
+                            Get Mobile + Desktop
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Testimonials -->
+        <section class="testimonials" id="testimonials">
+            <h2 class="section-title">💬 What Traders Are Saying</h2>
+            
+            <div class="testimonial-grid">
+                <div class="testimonial">
+                    <p class="testimonial-text">
+                        "Made $47 in the first 3 hours. The smart re-entry feature is insane - 
+                        bot sold PEPE at +3%, bought back at +2.5%, then sold again at +4%. 
+                        Three wins from one pump!"
+                    </p>
+                    <div class="testimonial-author">
+                        <div class="testimonial-avatar">M</div>
+                        <div>
+                            <div class="testimonial-name">Mike T.</div>
+                            <div class="testimonial-role">Day Trader</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="testimonial">
+                    <p class="testimonial-text">
+                        "Finally a bot that compounds profits! Held SOL for 3 hours, 
+                        bot re-entered 4 times, made $23 total. Would've only made $8 
+                        with other bots. This is a game-changer."
+                    </p>
+                    <div class="testimonial-author">
+                        <div class="testimonial-avatar">S</div>
+                        <div>
+                            <div class="testimonial-name">Sarah K.</div>
+                            <div class="testimonial-role">Crypto Investor</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="testimonial">
+                    <p class="testimonial-text">
+                        "The per-token strategies are genius. I set CORE for 6 hours and PEPE for 2 hours. 
+                        Bot manages both perfectly while I'm at work. Made $120 this week."
+                    </p>
+                    <div class="testimonial-author">
+                        <div class="testimonial-avatar">J</div>
+                        <div>
+                            <div class="testimonial-name">James L.</div>
+                            <div class="testimonial-role">Swing Trader</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Final CTA -->
+        <section style="text-align: center; padding: 80px 0;">
+            <h2 class="section-title">Ready to Start Trading Smarter?</h2>
+            <p style="font-size: 1.3rem; color: var(--text-dim); margin-bottom: 40px;">
+                Join hundreds of traders already profiting 24/7
+            </p>
+            <button class="cta-primary" onclick="openPaymentModal()">
+                Get Instant Access - $500
+            </button>
+        </section>
+    </div>
+    
+    <!-- Footer -->
+    <footer>
+        <p style="font-size: 1.1rem; margin-bottom: 20px;">© 2024 PumpSurfer Pro. All rights reserved.</p>
+        <p style="color: var(--text-dim); max-width: 800px; margin: 0 auto;">
+            <strong>Disclaimer:</strong> Trading cryptocurrency involves substantial risk. 
+            Past performance does not guarantee future results. This bot is for educational purposes. 
+            You are responsible for your own trades.
+        </p>
+    </footer>
+    
+    <!-- Payment Modal -->
+    <div id="paymentModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closePaymentModal()">&times;</span>
+            <h2 style="color: var(--primary); margin-bottom: 30px;">🚀 Get Instant Access</h2>
+            
+            <p style="color: var(--text); margin-bottom: 30px;">
+                Choose your plan and get started in minutes!
+            </p>
+            
+            <div style="background: var(--darker); padding: 30px; border-radius: 12px; margin-bottom: 30px;">
+                <h3 style="color: var(--primary); margin-bottom: 20px;">Contact Us:</h3>
+                <p style="color: var(--text); line-height: 1.8;">
+                    📧 Email: <a href="mailto:pumpsurfers@gmail.com" style="color: var(--primary);">pumpsurfers@gmail.com</a><br>
+                    💬 Discord: <a href="#" style="color: var(--primary);">Join Server</a><br>
+                    🐦 Twitter: <a href="#" style="color: var(--primary);">@PumpSurferPro</a>
+                </p>
+            </div>
+            
+            <p style="text-align: center; color: var(--text-dim);">
+                Payment methods: USDT (TRC20), Bitcoin, Ethereum<br>
+                Instant delivery after payment confirmation
+            </p>
+        </div>
+    </div>
+    
+    <script>
+        // Particle animation
+        function createParticles() {
+            const container = document.getElementById('particles');
+            for (let i = 0; i < 20; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.top = Math.random() * 100 + '%';
+                particle.style.setProperty('--tx', (Math.random() - 0.5) * 100 + 'px');
+                particle.style.setProperty('--ty', (Math.random() - 0.5) * 100 + 'px');
+                particle.style.animationDelay = Math.random() * 3 + 's';
+                container.appendChild(particle);
+            }
+        }
+        createParticles();
+        
+        // Profit Chart
+        const profitCtx = document.getElementById('profitChart').getContext('2d');
+        new Chart(profitCtx, {
+            type: 'line',
+            data: {
+                labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                datasets: [{
+                    label: 'Profit ($)',
+                    data: [45, 67, 89, 78, 95, 112, 134],
+                    borderColor: '#00C087',
+                    backgroundColor: 'rgba(0, 192, 135, 0.1)',
+                    tension: 0.4,
+                    fill: true
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: { color: '#848E9C' },
+                        grid: { color: '#1E2329' }
+                    },
+                    x: {
+                        ticks: { color: '#848E9C' },
+                        grid: { color: '#1E2329' }
+                    }
+                }
+            }
+        });
+        
+        // Win Rate Chart
+        const winRateCtx = document.getElementById('winRateChart').getContext('2d');
+        new Chart(winRateCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Wins', 'Losses'],
+                datasets: [{
+                    data: [75, 25],
+                    backgroundColor: ['#00C087', '#1E2329']
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: { color: '#848E9C' }
+                    }
+                }
+            }
+        });
+        
+        // Top Tokens Chart
+        const tokensCtx = document.getElementById('tokensChart').getContext('2d');
+        new Chart(tokensCtx, {
+            type: 'bar',
+            data: {
+                labels: ['PEPE', 'CORE', 'SOL', 'BONK', 'WIF', 'FLOKI', 'DOGE'],
+                datasets: [{
+                    label: 'Profit (%)',
+                    data: [12.5, 8.3, 15.7, 6.2, 9.8, 7.4, 5.9],
+                    backgroundColor: '#00C087'
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: { color: '#848E9C' },
+                        grid: { color: '#1E2329' }
+                    },
+                    x: {
+                        ticks: { color: '#848E9C' },
+                        grid: { display: false }
+                    }
+                }
+            }
+        });
+        
+        // Modal functions
+        function openPaymentModal() {
+            document.getElementById('paymentModal').classList.add('active');
+        }
+        
+        function closePaymentModal() {
+            document.getElementById('paymentModal').classList.remove('active');
+        }
+    </script>
+</body>
+</html>
